@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dao.TourismMapper">
+
+    <!-- 总景点数 -->
+    <select id="countTotal" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM jingdian
+    </select>
+
+    <!-- 平均评分 -->
+    <select id="avgRating" resultType="java.lang.Double">
+        SELECT AVG(pingfen) FROM jingdian
+    </select>
+
+    <!-- 免费景点占比 -->
+    <select id="freeRate" resultType="java.lang.Double">
+        SELECT (COUNT(CASE WHEN menpiao = '免费' THEN 1 END) * 100.0 / COUNT(*))
+        FROM jingdian
+    </select>
+
+    <!-- 按类型统计数量 - 从mingzi字段提取类型 -->
+    <select id="countByType" resultType="java.util.HashMap">
+        SELECT
+            SUBSTRING_INDEX(SUBSTRING_INDEX(mingzi, '的', -1), '景', 1) AS type,
+            COUNT(*) AS count
+        FROM jingdian
+        GROUP BY type
+        ORDER BY count DESC
+    </select>
+
+    <!-- 按评分区间统计 -->
+    <select id="countByScoreRange" resultType="java.util.HashMap">
+        SELECT
+            CASE
+                WHEN pingfen >= 4.5 THEN '4.5-5.0'
+                WHEN pingfen >= 4.0 THEN '4.0-4.4'
+                WHEN pingfen >= 3.5 THEN '3.5-3.9'
+                ELSE '3.0-3.4'
+                END AS score_range,
+            COUNT(*) AS count
+        FROM jingdian
+        GROUP BY score_range
+        ORDER BY score_range DESC
+    </select>
+
+    <!-- 按价格区间统计 -->
+    <select id="countByPriceRange" resultType="java.util.HashMap">
+        SELECT
+            CASE
+                WHEN menpiao = '免费' THEN '免费'
+                WHEN CAST(REPLACE(menpiao, '元', '') AS UNSIGNED) BETWEEN 1 AND 50 THEN '1-50元'
+                WHEN CAST(REPLACE(menpiao, '元', '') AS UNSIGNED) BETWEEN 51 AND 100 THEN '51-100元'
+                WHEN CAST(REPLACE(menpiao, '元', '') AS UNSIGNED) BETWEEN 101 AND 200 THEN '101-200元'
+                ELSE '201元以上'
+                END AS price_range,
+            COUNT(*) AS count
+        FROM jingdian
+        GROUP BY price_range
+        ORDER BY
+            CASE price_range
+            WHEN '免费' THEN 1
+            WHEN '1-50元' THEN 2
+            WHEN '51-100元' THEN 3
+            WHEN '101-200元' THEN 4
+            ELSE 5
+        END
+    </select>
+
+    <!-- 按季节推荐统计 -->
+    <select id="countBySeason" resultType="java.util.HashMap">
+        SELECT
+            -- 处理null值，替换为"未知"
+            CASE WHEN jianyijijie IS NULL THEN '未知' ELSE jianyijijie END AS season,
+            COUNT(*) AS count
+        FROM jingdian
+        GROUP BY season
+        ORDER BY count DESC
+    </select>
+
+    <!-- 按游玩时长统计 -->
+    <select id="countByDuration" resultType="java.util.HashMap">
+        SELECT jianyiyouwanshijian AS duration, COUNT(*) AS count
+        FROM jingdian
+        GROUP BY duration
+        ORDER BY
+            CASE duration
+            WHEN '1-2小时' THEN 1
+            WHEN '半天' THEN 2
+            WHEN '1天' THEN 3
+            WHEN '2天' THEN 4
+            WHEN '3-4天' THEN 5
+            WHEN '1周' THEN 6
+        END
+    </select>
+
+    <!-- 评分与价格关系 -->
+    <select id="getScorePriceRelations" resultType="com.entity.ChartData$ScorePriceRelation">
+        SELECT
+            pingfen AS score,
+            CASE
+                WHEN menpiao = '免费' THEN 0
+                ELSE CAST(REPLACE(menpiao, '元', '') AS UNSIGNED)
+                END AS price,
+            COUNT(*) AS count
+        FROM jingdian
+        GROUP BY pingfen, price
+            LIMIT 100
+    </select>
+
+    <!-- 按省份统计 - 从dizhi字段提取省份 -->
+    <select id="countByProvince" resultType="java.util.HashMap">
+        SELECT
+            SUBSTRING_INDEX(dizhi,
+                            CASE
+                                WHEN dizhi LIKE '%北京市%' THEN '市'
+                                WHEN dizhi LIKE '%上海市%' THEN '市'
+                                WHEN dizhi LIKE '%重庆市%' THEN '市'
+                                WHEN dizhi LIKE '%天津市%' THEN '市'
+                                WHEN dizhi LIKE '%自治区%' THEN '自治区'
+                                ELSE '省'
+                                END, 1) AS province,
+            COUNT(*) AS count
+        FROM jingdian
+        GROUP BY province
+        ORDER BY count DESC
+            LIMIT 10
+    </select>
+
+    <!-- 按开放时间统计 -->
+    <select id="countByOpeningHours" resultType="java.util.HashMap">
+        SELECT kaifangshijian, COUNT(*) AS count
+        FROM jingdian
+        GROUP BY kaifangshijian
+        ORDER BY count DESC
+    </select>
+
+    <!-- 按小贴士统计 -->
+    <select id="countByTips" resultType="java.util.HashMap">
+        SELECT
+            SUBSTRING_INDEX(xiaotieshi, ';', 1) AS tip,
+            COUNT(*) AS count
+        FROM jingdian
+        GROUP BY tip
+        ORDER BY count DESC
+            LIMIT 10
+    </select>
+
+    <!-- 按类型统计平均价格 -->
+    <select id="avgPriceByType" resultType="java.util.HashMap">
+        SELECT
+            SUBSTRING_INDEX(SUBSTRING_INDEX(mingzi, '的', -1), '景', 1) AS type,
+            AVG(CASE
+                    WHEN menpiao = '免费' THEN 0
+                    ELSE CAST(REPLACE(menpiao, '元', '') AS UNSIGNED)
+                END) AS avg_price
+        FROM jingdian
+        GROUP BY type
+        ORDER BY avg_price DESC
+    </select>
+
+    <!-- 按评分等级统计 -->
+    <select id="countByGrade" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM jingdian
+        WHERE pingfen BETWEEN #{min} AND #{max}
+    </select>
+</mapper>

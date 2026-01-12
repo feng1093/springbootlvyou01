@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.dao.YuyuejiluDao">
+
+    <resultMap type="com.entity.YuyuejiluEntity" id="yuyuejiluMap">
+                    <result property="id"    column="id"    />
+                    <result property="addtime"    column="addtime"    />
+                    <result property="mingcheng"    column="mingcheng"    />
+                    <result property="yuyueshijian"    column="yuyueshijian"    />
+                    <result property="shijianduan"    column="shijianduan"    />
+                    <result property="userid"    column="userid"    />
+            </resultMap>
+
+    <select id="selectListVO"
+            resultType="com.entity.vo.YuyuejiluVO">
+        SELECT * FROM yuyuejilu yuyuejilu
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectVO"
+            resultType="com.entity.vo.YuyuejiluVO">
+        SELECT yuyuejilu.* FROM yuyuejilu yuyuejilu
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectListView"
+            resultType="com.entity.view.YuyuejiluView">
+
+        SELECT yuyuejilu.* FROM yuyuejilu yuyuejilu
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectView"
+            resultType="com.entity.view.YuyuejiluView">
+        SELECT * FROM yuyuejilu yuyuejilu
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+</mapper>

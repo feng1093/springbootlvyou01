@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.dao.JingdianDao">
+
+    <resultMap type="com.entity.JingdianEntity" id="jingdianMap">
+                    <result property="id"    column="id"    />
+                    <result property="addtime"    column="addtime"    />
+                    <result property="mingzi"    column="mingzi"    />
+                    <result property="tupian"    column="tupian"    />
+                    <result property="fenleimingcheng"    column="fenleimingcheng"    />
+                    <result property="jieshao"    column="jieshao"    />
+                    <result property="xiangqing"    column="xiangqing"    />
+                    <result property="dizhi"    column="dizhi"    />
+                    <result property="kaifangshijian"    column="kaifangshijian"    />
+                    <result property="pingfen"    column="pingfen"    />
+                    <result property="jianyiyouwanshijian"    column="jianyiyouwanshijian"    />
+                    <result property="jianyijijie"    column="jianyijijie"    />
+                    <result property="menpiao"    column="menpiao"    />
+                    <result property="xiaotieshi"    column="xiaotieshi"    />
+            </resultMap>
+
+    <select id="selectListVO"
+            resultType="com.entity.vo.JingdianVO">
+        SELECT * FROM jingdian jingdian
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectVO"
+            resultType="com.entity.vo.JingdianVO">
+        SELECT jingdian.* FROM jingdian jingdian
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectListView"
+            resultType="com.entity.view.JingdianView">
+
+        SELECT jingdian.* FROM jingdian jingdian
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectView"
+            resultType="com.entity.view.JingdianView">
+        SELECT * FROM jingdian jingdian
+        <where> 1=1 ${ew.sqlSegment}</where>
+    </select>
+
+</mapper>
